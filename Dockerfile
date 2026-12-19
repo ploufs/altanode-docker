@@ -12,6 +12,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     slirp4netns \
     && rm -rf /var/lib/apt/lists/*
 
+RUN for p in bwrap unshare; do \
+        printf 'abi <abi/4.0>,\ninclude <tunables/global>\n\nprofile %s /usr/bin/%s flags=(unconfined) {\n userns,\n\n include if exists <local/%s>\n}\n' "$p" "$p" "$p" \
+            > "/etc/apparmor.d/$p"; \
+    done
+
 RUN case "$(dpkg --print-architecture)" in \
         amd64) devtunnel_arch=x64 ;; \
         arm64) devtunnel_arch=arm64 ;; \
