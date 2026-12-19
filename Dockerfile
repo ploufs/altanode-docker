@@ -7,9 +7,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ripgrep \
     nodejs \
     npm \
+    libsecret-1-0 \
     bubblewrap \
     slirp4netns \
     && rm -rf /var/lib/apt/lists/*
+
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) devtunnel_arch=x64 ;; \
+        arm64) devtunnel_arch=arm64 ;; \
+        *) echo "Unsupported architecture: $(dpkg --print-architecture)" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL "https://tunnelsassetsprod.blob.core.windows.net/cli/linux-${devtunnel_arch}-devtunnel" \
+        -o /usr/local/bin/devtunnel \
+    && chmod 0755 /usr/local/bin/devtunnel \
+    && devtunnel --version
 
 RUN useradd -m -s /bin/bash coder
 USER coder

@@ -6,6 +6,7 @@ Docker container for running CodeAlta Node on a Raspberry Pi or any other Linux 
 
 - .NET 11 SDK
 - Git, curl, ripgrep, Node.js, and npm
+- Dev Tunnel CLI
 - CodeAlta.Node and CodeAlta.Cli global tools
 - Port `2585` exposed for node access
 - Persistent volumes for the workspace and CodeAlta configuration
@@ -21,6 +22,28 @@ Build the image and start the service:
 
 ```sh
 docker compose up -d --build
+```
+
+## Dev Tunnel
+
+The Dev Tunnel CLI is installed in the container. For a headless Raspberry Pi or remote server, log in with device-code authentication:
+
+```sh
+docker compose exec codealta-node devtunnel user login -d
+```
+
+Open the URL printed by the command and enter the displayed code with a Microsoft or GitHub account.
+
+Check the login status:
+
+```sh
+docker compose exec codealta-node devtunnel user show
+```
+
+Log out when the tunnel is no longer needed:
+
+```sh
+docker compose exec codealta-node devtunnel user logout
 ```
 
 ## Manage the service
