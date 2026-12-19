@@ -7,6 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ripgrep \
     nodejs \
     npm \
+    bubblewrap \
+    slirp4netns \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m -s /bin/bash coder
