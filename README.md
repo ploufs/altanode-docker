@@ -87,7 +87,7 @@ Docker Compose uses three named volumes:
 | --- | --- | --- |
 | `codealta_workspace` | `/workspace` | Files and projects |
 | `codealta_config` | `/home/coder/.alta` | CodeAlta configuration and data |
-| `codealta_code` | `/home/coder/code` | CodeAlta application data |
+| `codealta_code` | `/home/coder/code` | Projects |
 
 List the volumes:
 
