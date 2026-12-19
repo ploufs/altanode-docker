@@ -23,14 +23,6 @@ Build the image and start the service:
 docker compose up -d --build
 ```
 
-The node will be available on port `2585` of the host machine:
-
-```text
-http://localhost:2585
-```
-
-From another device, replace `localhost` with the host machine's IP address or Tailscale name.
-
 ## Manage the service
 
 View logs:
