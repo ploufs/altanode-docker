@@ -1,0 +1,21 @@
+services:
+  codealta-node:
+    build: .
+    container_name: codealta-pi-node
+    restart: unless-stopped
+    # Permet au conteneur de voir directement l'interface réseau du Pi (et Tailscale)
+    #network_mode: host
+    ports: 
+    - "2585:2585"
+    environment:
+      - DOTNET_CLI_TELEMETRY_OPTOUT=1
+      # Ajoutez vos clés API ici ou configurez-les via le volume persistant
+      # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - codealta_workspace:/workspace
+      - codealta_config:/home/coder/.alta
+      
+volumes:
+  codealta_workspace:
+  codealta_config:
