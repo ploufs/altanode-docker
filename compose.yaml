@@ -15,7 +15,7 @@ services:
     volumes:
       - codealta_workspace:/workspace
       - codealta_config:/home/coder/.alta
-      - codealta_code:/home/coder/code/
+      - codealta_code:/home/coder/code
       
 volumes:
   codealta_workspace:
