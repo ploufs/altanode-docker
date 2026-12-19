@@ -1,5 +1,7 @@
 # Altanode Docker
 
+[![Build Docker image](https://github.com/ploufs/altanode-docker/actions/workflows/build-image.yml/badge.svg)](https://github.com/ploufs/altanode-docker/actions/workflows/build-image.yml)
+
 Docker container for running CodeAlta Node on a Raspberry Pi or any other Linux machine.
 
 ## Contents
