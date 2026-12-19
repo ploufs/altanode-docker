@@ -11,7 +11,7 @@ Docker container for running CodeAlta Node on a Raspberry Pi or any other Linux 
 - Dev Tunnel CLI
 - CodeAlta.Node and CodeAlta.Cli global tools
 - Port `2585` exposed for node access
-- Persistent volumes for the workspace and CodeAlta configuration
+- Persistent volumes for the workspace, CodeAlta configuration, and code directory
 
 ## Prerequisites
 
@@ -81,12 +81,13 @@ docker compose up -d --build
 
 ## Persistent data
 
-Docker Compose uses two named volumes:
+Docker Compose uses three named volumes:
 
 | Volume | Container path | Contents |
 | --- | --- | --- |
 | `codealta_workspace` | `/workspace` | Files and projects |
 | `codealta_config` | `/home/coder/.alta` | CodeAlta configuration and data |
+| `codealta_code` | `/home/coder/code` | CodeAlta application data |
 
 List the volumes:
 
@@ -100,7 +101,7 @@ Remove the service and its persistent volumes:
 docker compose down -v
 ```
 
-> This command permanently deletes the workspace files and local configuration.
+> This command permanently deletes the workspace files, local configuration, and code data.
 
 ## Configuration
 
