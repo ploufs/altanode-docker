@@ -1,10 +1,9 @@
 name: Build Docker image
 
 on:
-  pull_request:
-    paths:
-      - Dockerfile
   push:
+    branches:
+      - main
     paths:
       - Dockerfile
       - .github/workflows/build-image.yml
@@ -53,7 +52,7 @@ jobs:
 
   build:
     needs: check-base-image
-    if: github.event_name != 'schedule' || needs.check-base-image.outputs.changed == 'true'
+    if: github.event_name != 'schedule' || needs.check-base-image.outputs.changed == 'true' || github.event_name != 'workflow_dispatch' || github.ref_name == 'main'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
