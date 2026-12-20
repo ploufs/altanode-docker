@@ -99,6 +99,7 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=branch
+            type=raw,value=${{ needs.check-base-image.outputs.codealta_version }}
 
       - name: Build and publish image
         uses: docker/build-push-action@v6
