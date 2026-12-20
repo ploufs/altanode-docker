@@ -1,5 +1,8 @@
 # Base image containing the .NET SDK used to install the CodeAlta tools.
-FROM mcr.microsoft.com/dotnet/sdk:11.0
+ARG BASE_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0
+FROM ${BASE_IMAGE}
+ARG BASE_IMAGE
+LABEL org.opencontainers.image.base.name="${BASE_IMAGE}"
 
 # System tools required for container operation and development.
 RUN apt-get update && apt-get install -y --no-install-recommends \
