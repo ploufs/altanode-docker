@@ -20,7 +20,7 @@ Docker container for running CodeAlta Node on a Raspberry Pi or any other Linux 
 
 ## Published image
 
-The GitHub Actions workflow publishes `linux/amd64` and `linux/arm64` images to Docker Hub on pushes that change the Dockerfile or workflow, and on manual runs. The default-branch image is tagged `latest`; other branches use their branch name.
+The GitHub Actions workflow publishes `linux/amd64` and `linux/arm64` images to Docker Hub on pushes that change the Dockerfile or workflow, and on manual runs. It checks the .NET SDK base image daily at 18:00 UTC and publishes a new image only when that base image has changed. The default-branch image is tagged `latest`; other branches use their branch name.
 
 Before publishing, configure these GitHub Actions repository secrets:
 
