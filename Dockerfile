@@ -2,7 +2,9 @@
 ARG BASE_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0
 FROM ${BASE_IMAGE}
 ARG BASE_IMAGE
+ARG CODEALTA_VERSION=latest
 LABEL org.opencontainers.image.base.name="${BASE_IMAGE}"
+LABEL com.codealta.release.version="${CODEALTA_VERSION}"
 
 # System tools required for container operation and development.
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -38,8 +40,13 @@ ENV PATH="/home/coder/.dotnet/tools:${PATH}"
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 # Install the CodeAlta Node and CLI applications as global tools.
-RUN dotnet tool install -g CodeAlta.Node \
-    && dotnet tool install -g CodeAlta.Cli
+RUN if [ "$CODEALTA_VERSION" = "latest" ]; then \
+        dotnet tool install -g CodeAlta.Node \
+        && dotnet tool install -g CodeAlta.Cli; \
+    else \
+        dotnet tool install -g CodeAlta.Node --version "$CODEALTA_VERSION" \
+        && dotnet tool install -g CodeAlta.Cli --version "$CODEALTA_VERSION"; \
+    fi
 
 # Prepare persistent directories and assign ownership to the coder user.
 USER root

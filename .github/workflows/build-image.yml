@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       base_image: ${{ steps.base.outputs.reference }}
+      codealta_version: ${{ steps.codealta.outputs.version }}
       changed: ${{ steps.compare.outputs.changed }}
     steps:
       - name: Set up Docker Buildx
@@ -34,25 +35,44 @@ jobs:
           fi
           echo "reference=mcr.microsoft.com/dotnet/sdk:11.0@$digest" >> "$GITHUB_OUTPUT"
 
+      - name: Resolve latest CodeAlta release
+        id: codealta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          response="$(curl -fsSL \
+            -H 'Accept: application/vnd.github+json' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            https://api.github.com/repos/CodeAlta/CodeAlta/releases/latest)"
+          version="$(jq -er '.tag_name | sub("^v"; "")' <<< "$response")"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Could not resolve a stable CodeAlta release version." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Compare with published image
         id: compare
         if: github.event_name == 'schedule'
         env:
           BASE_IMAGE: ${{ steps.base.outputs.reference }}
+          CODEALTA_VERSION: ${{ steps.codealta.outputs.version }}
         run: |
           docker pull --platform linux/amd64 ploufs/altanode-docker:latest
           published_base="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.base.name" }}' ploufs/altanode-docker:latest)"
-          if [[ "$published_base" == "$BASE_IMAGE" ]]; then
+          published_codealta="$(docker image inspect --format '{{ index .Config.Labels "com.codealta.release.version" }}' ploufs/altanode-docker:latest)"
+          if [[ "$published_base" == "$BASE_IMAGE" && "$published_codealta" == "$CODEALTA_VERSION" ]]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "The published image already uses the current base image."
+            echo "The published image already uses the current base image and CodeAlta release."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "The base image changed; a new image will be built."
+            echo "The base image or CodeAlta release changed; a new image will be built."
           fi
 
   build:
     needs: check-base-image
-    if: github.event_name != 'schedule' || needs.check-base-image.outputs.changed == 'true' || github.event_name != 'workflow_dispatch' || github.ref_name == 'main'
+    if: github.event_name != 'schedule' || needs.check-base-image.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -88,5 +108,6 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           build-args: |
             BASE_IMAGE=${{ needs.check-base-image.outputs.base_image }}
+            CODEALTA_VERSION=${{ needs.check-base-image.outputs.codealta_version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
