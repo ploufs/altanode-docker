@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - Dockerfile
+      - docker-entrypoint.sh
       - .github/workflows/build-image.yml
   workflow_dispatch:
   schedule:
@@ -91,24 +92,51 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Extract image metadata
-        id: meta
+      - name: Extract Dev Tunnel image metadata
+        id: meta-devtunnel
         uses: docker/metadata-action@v5
         with:
           images: ploufs/altanode-docker
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=ref,event=branch
+            type=raw,value=devtunnel,enable={{is_default_branch}}
+            type=ref,event=branch,suffix=-devtunnel
             type=raw,value=${{ needs.check-base-image.outputs.codealta_version }}
+            type=raw,value=${{ needs.check-base-image.outputs.codealta_version }}-devtunnel
 
-      - name: Build and publish image
+      - name: Build and publish Dev Tunnel image
         uses: docker/build-push-action@v6
         with:
           context: .
+          target: devtunnel
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           build-args: |
             BASE_IMAGE=${{ needs.check-base-image.outputs.base_image }}
             CODEALTA_VERSION=${{ needs.check-base-image.outputs.codealta_version }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: ${{ steps.meta-devtunnel.outputs.tags }}
+          labels: ${{ steps.meta-devtunnel.outputs.labels }}
+
+      - name: Extract Tailscale image metadata
+        id: meta-tailscale
+        uses: docker/metadata-action@v5
+        with:
+          images: ploufs/altanode-docker
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=tailscale,enable={{is_default_branch}}
+            type=raw,value=latest-tailscale,enable={{is_default_branch}}
+            type=ref,event=branch,suffix=-tailscale
+            type=raw,value=${{ needs.check-base-image.outputs.codealta_version }}-tailscale
+
+      - name: Build and publish Tailscale image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: tailscale
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          build-args: |
+            BASE_IMAGE=${{ needs.check-base-image.outputs.base_image }}
+            CODEALTA_VERSION=${{ needs.check-base-image.outputs.codealta_version }}
+          tags: ${{ steps.meta-tailscale.outputs.tags }}
+          labels: ${{ steps.meta-tailscale.outputs.labels }}

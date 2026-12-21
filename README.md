@@ -8,7 +8,8 @@ Docker container for running CodeAlta Node on a Raspberry Pi or any other Linux 
 
 - .NET 11 SDK
 - Git, curl, ripgrep, Node.js, and npm
-- Dev Tunnel CLI
+- Dev Tunnel image variant
+- Tailscale image variant
 - CodeAlta.Node and CodeAlta.Cli global tools
 - Port `2585` exposed for node access
 - Persistent volumes for the workspace, CodeAlta configuration, and code directory
@@ -20,18 +21,18 @@ Docker container for running CodeAlta Node on a Raspberry Pi or any other Linux 
 
 ## Published image
 
-The GitHub Actions workflow publishes `linux/amd64` and `linux/arm64` images to Docker Hub on pushes that change the Dockerfile or workflow, and on manual runs. Daily at 18:00 UTC, it checks for a new CodeAlta release and a changed .NET SDK base image; it publishes a new image only when either has changed. The image installs the CodeAlta Node and CLI tools at the release version and is also tagged with that version (for example, `5.3.0`). The default-branch image is tagged `latest`; other branches use their branch name.
+The GitHub Actions workflow publishes separate `linux/amd64` and `linux/arm64` images for Dev Tunnel and Tailscale on changes to the Dockerfile, Tailscale entrypoint, or workflow. Daily at 18:00 UTC, it checks for a new CodeAlta release and a changed .NET SDK base image; it publishes both images only when either has changed. The default-branch tags are `ploufs/altanode-docker:devtunnel` and `ploufs/altanode-docker:tailscale`; `latest` points to the Tailscale image. The Dev Tunnel image also keeps the plain CodeAlta version tag; variant-specific version tags end in `-devtunnel` or `-tailscale`.
 
 Before publishing, configure these GitHub Actions repository secrets:
 
 - `DOCKERHUB_USERNAME`: your Docker Hub username
 - `DOCKERHUB_TOKEN`: a Docker Hub access token with permission to push
 
-The image is available as `ploufs/altanode-docker:latest`.
+The default `latest` image is `ploufs/altanode-docker:latest` (Tailscale).
 
 ## Start
 
-Build the image and start the service:
+Build and start the Dev Tunnel variant:
 
 ```sh
 docker compose up -d --build
@@ -57,6 +58,33 @@ Log out when the tunnel is no longer needed:
 
 ```sh
 docker compose exec codealta-node devtunnel user logout
+```
+
+## Tailscale image
+
+The Tailscale variant has its own image and Compose override. It grants the
+required network capabilities and persists Tailscale state in the
+`codealta_tailscale` volume.
+
+Set an auth key before starting the service with the Tailscale variant:
+
+```powershell
+$env:TS_AUTHKEY="tskey-auth-your-key"
+docker compose -f compose.yaml -f compose.tailscale.yaml up -d --build
+```
+
+On Linux/macOS:
+
+```sh
+TS_AUTHKEY=tskey-auth-your-key docker compose -f compose.yaml -f compose.tailscale.yaml up -d --build
+```
+
+Optional settings are `TS_HOSTNAME` (advertised hostname) and `TS_ACCEPT_DNS`
+(accept tailnet DNS, defaults to `true`). If no auth key is supplied, authenticate
+from inside the running container:
+
+```sh
+docker compose -f compose.yaml -f compose.tailscale.yaml exec -u root codealta-node tailscale up
 ```
 
 ## Manage the service
@@ -88,6 +116,7 @@ Docker Compose uses three named volumes:
 | `codealta_workspace` | `/workspace` | Files and projects |
 | `codealta_config` | `/home/coder/.alta` | CodeAlta configuration and data |
 | `codealta_code` | `/home/coder/code` | Projects |
+| `codealta_tailscale` | `/var/lib/tailscale` | Tailscale identity and state (Tailscale variant only) |
 
 List the volumes:
 
@@ -101,7 +130,7 @@ Remove the service and its persistent volumes:
 docker compose down -v
 ```
 
-> This command permanently deletes the workspace files, local configuration, and code data.
+> This command permanently deletes the workspace files, local configuration, code data, and (for the Tailscale variant) Tailscale identity.
 
 ## Configuration
 
@@ -133,7 +162,9 @@ Never commit API keys to `compose.yaml` or the Git repository.
 
 ## Host network mode
 
-The service uses the `2585:2585` port mapping by default. To use the host machine's network interface directly, especially with Tailscale, enable this in `compose.yaml`:
+The service uses the `2585:2585` port mapping by default. To use the host
+machine's network interface directly, enable this in the selected Compose
+configuration:
 
 ```yaml
 network_mode: host
