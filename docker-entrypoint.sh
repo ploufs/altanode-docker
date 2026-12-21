@@ -6,8 +6,14 @@ tailscaled \
     --state=/var/lib/tailscale/tailscaled.state \
     --socket=/var/run/tailscale/tailscaled.sock &
 
+ready_timeout="${TS_DAEMON_READY_TIMEOUT:-60}"
+if ! [[ "$ready_timeout" =~ ^[1-9][0-9]*$ ]]; then
+    echo "TS_DAEMON_READY_TIMEOUT must be a positive number of seconds" >&2
+    exit 1
+fi
+
 tailscaled_ready=false
-for _ in $(seq 1 100); do
+for _ in $(seq 1 "$((ready_timeout * 5))"); do
     if tailscale --socket=/var/run/tailscale/tailscaled.sock status >/dev/null 2>&1; then
         tailscaled_ready=true
         break

@@ -79,9 +79,10 @@ On Linux/macOS:
 TS_AUTHKEY=tskey-auth-your-key docker compose -f compose.yaml -f compose.tailscale.yaml up -d --build
 ```
 
-Optional settings are `TS_HOSTNAME` (advertised hostname) and `TS_ACCEPT_DNS`
-(accept tailnet DNS, defaults to `true`). If no auth key is supplied, authenticate
-from inside the running container:
+Optional settings are `TS_HOSTNAME` (advertised hostname), `TS_ACCEPT_DNS`
+(accept tailnet DNS, defaults to `true`), and `TS_DAEMON_READY_TIMEOUT` (seconds
+to wait for `tailscaled`, defaults to `60` when unset or empty). If no auth key
+is supplied, authenticate from inside the running container:
 
 ```sh
 docker compose -f compose.yaml -f compose.tailscale.yaml exec -u root codealta-node tailscale up
