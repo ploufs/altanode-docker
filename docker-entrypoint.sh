@@ -4,6 +4,7 @@ set -e
 mkdir -p /var/lib/tailscale /var/run/tailscale
 echo "[tailscale] Starting daemon..."
 tailscaled \
+    --tun=userspace-networking \
     --state=/var/lib/tailscale/tailscaled.state \
     --socket=/var/run/tailscale/tailscaled.sock &
 
