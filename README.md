@@ -64,7 +64,8 @@ docker compose exec codealta-node devtunnel user logout
 
 The Tailscale variant has its own image and Compose override. It grants the
 required network capabilities and persists Tailscale state in the
-`codealta_tailscale` volume.
+`codealta_tailscale` volume. The container and its terminal run as `coder`;
+Compose prepares the state volume's ownership before startup.
 
 Set an auth key before starting the service with the Tailscale variant:
 
@@ -85,7 +86,7 @@ to wait for `tailscaled`, defaults to `60` when unset or empty). If no auth key
 is supplied, authenticate from inside the running container:
 
 ```sh
-docker compose -f compose.yaml -f compose.tailscale.yaml exec -u root codealta-node tailscale up
+docker compose -f compose.yaml -f compose.tailscale.yaml exec codealta-node tailscale up
 ```
 
 ## Manage the service

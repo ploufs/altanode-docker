@@ -70,13 +70,14 @@ USER root
 RUN apt-get update && apt-get install -y --no-install-recommends \
     iproute2 \
     iptables \
-    gosu \
     && rm -rf /var/lib/apt/lists/* \
     && bash -o pipefail -c 'curl -fsSL https://tailscale.com/install.sh | sh' \
     && tailscale --version \
-    && if getent group tailscale >/dev/null; then usermod -aG tailscale coder; fi
+    && mkdir -p /var/lib/tailscale /var/run/tailscale \
+    && chown -R coder:coder /var/lib/tailscale /var/run/tailscale
 
 COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 RUN chmod 0755 /usr/local/bin/docker-entrypoint
+USER coder
 ENTRYPOINT ["docker-entrypoint"]
 CMD ["altanode","run","--listen-all"]
