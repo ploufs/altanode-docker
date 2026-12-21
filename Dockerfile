@@ -1,6 +1,6 @@
 # Base image containing the .NET SDK used to install the CodeAlta tools.
 ARG BASE_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0
-FROM ${BASE_IMAGE}
+FROM ${BASE_IMAGE} AS base
 ARG BASE_IMAGE
 ARG CODEALTA_VERSION=latest
 LABEL org.opencontainers.image.base.name="${BASE_IMAGE}"
@@ -18,17 +18,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bubblewrap \
     slirp4netns \
     && rm -rf /var/lib/apt/lists/*
-
-# Install Dev Tunnel for the amd64 or arm64 architecture.
-RUN case "$(dpkg --print-architecture)" in \
-        amd64) devtunnel_arch=x64 ;; \
-        arm64) devtunnel_arch=arm64 ;; \
-        *) echo "Unsupported architecture: $(dpkg --print-architecture)" >&2; exit 1 ;; \
-    esac \
-    && curl -fsSL "https://tunnelsassetsprod.blob.core.windows.net/cli/linux-${devtunnel_arch}-devtunnel" \
-        -o /usr/local/bin/devtunnel \
-    && chmod 0755 /usr/local/bin/devtunnel \
-    && devtunnel --version
 
 # Run the container with a non-root user for regular operations.
 RUN useradd -m -s /bin/bash coder
@@ -48,15 +37,40 @@ RUN if [ "$CODEALTA_VERSION" = "latest" ]; then \
         && dotnet tool install -g CodeAlta.Cli --version "$CODEALTA_VERSION"; \
     fi
 
-# Prepare persistent directories and assign ownership to the coder user.
+# Prepare persistent directories.
 USER root
-RUN mkdir -p /home/coder/.alta && chown -R coder:coder /home/coder/.alta
-RUN mkdir -p /home/coder/code && chown -R coder:coder /home/coder/code
-USER coder
-
-# Working directory used for projects mounted in the container.
+RUN mkdir -p /home/coder/.alta /home/coder/code \
+    && chown -R coder:coder /home/coder/.alta /home/coder/code
 WORKDIR /workspace
 
-# Start Altanode and listen on all network interfaces.
+# Dev Tunnel image.
+FROM base AS devtunnel
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) devtunnel_arch=x64 ;; \
+        arm64) devtunnel_arch=arm64 ;; \
+        *) echo "Unsupported architecture: $(dpkg --print-architecture)" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL "https://tunnelsassetsprod.blob.core.windows.net/cli/linux-${devtunnel_arch}-devtunnel" \
+        -o /usr/local/bin/devtunnel \
+    && chmod 0755 /usr/local/bin/devtunnel \
+    && devtunnel --version
+USER coder
 ENTRYPOINT ["altanode"]
 CMD ["run","--listen-all"]
+
+# Tailscale image.
+FROM base AS tailscale
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    iproute2 \
+    iptables \
+    gosu \
+    && rm -rf /var/lib/apt/lists/* \
+    && bash -o pipefail -c 'curl -fsSL https://tailscale.com/install.sh | sh' \
+    && tailscale --version \
+    && if getent group tailscale >/dev/null; then usermod -aG tailscale coder; fi
+
+COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint
+RUN chmod 0755 /usr/local/bin/docker-entrypoint
+ENTRYPOINT ["docker-entrypoint"]
+CMD ["altanode","run","--listen-all"]

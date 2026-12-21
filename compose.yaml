@@ -1,10 +1,11 @@
 services:
   codealta-node:
-    build: .
+    build:
+      context: .
+      target: devtunnel
+    image: ploufs/altanode-docker:devtunnel
     container_name: codealta-pi-node
     restart: unless-stopped
-    # Permet au conteneur de voir directement l'interface réseau du Pi (et Tailscale)
-    #network_mode: host
     ports: 
     - "2585:2585"
     environment:

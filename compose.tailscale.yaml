@@ -1,0 +1,21 @@
+services:
+  codealta-node:
+    image: ploufs/altanode-docker:tailscale
+    container_name: codealta-pi-node-tailscale
+    build:
+      context: .
+      target: tailscale
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_HOSTNAME: ${TS_HOSTNAME:-}
+      TS_ACCEPT_DNS: ${TS_ACCEPT_DNS:-true}
+    volumes:
+      - codealta_tailscale:/var/lib/tailscale
+
+volumes:
+  codealta_tailscale:
