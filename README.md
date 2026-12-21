@@ -21,14 +21,14 @@ Docker container for running CodeAlta Node on a Raspberry Pi or any other Linux 
 
 ## Published image
 
-The GitHub Actions workflow publishes separate `linux/amd64` and `linux/arm64` images for Dev Tunnel and Tailscale on changes to the Dockerfile, Tailscale entrypoint, or workflow. Daily at 18:00 UTC, it checks for a new CodeAlta release and a changed .NET SDK base image; it publishes both images only when either has changed. The default-branch tags are `ploufs/altanode-docker:devtunnel` and `ploufs/altanode-docker:tailscale`; `latest` points to the Tailscale image. The Dev Tunnel image also keeps the plain CodeAlta version tag; variant-specific version tags end in `-devtunnel` or `-tailscale`.
+The GitHub Actions workflow publishes separate `linux/amd64` and `linux/arm64` standard, Dev Tunnel, and Tailscale images on changes to the Dockerfile, Tailscale entrypoint, or workflow. Daily at 18:00 UTC, it checks for a new CodeAlta release and a changed .NET SDK base image; it publishes the images only when either has changed. The default-branch tags are `ploufs/altanode-docker:latest`, `ploufs/altanode-docker:devtunnel`, and `ploufs/altanode-docker:tailscale`. The standard image is the default and does not include Dev Tunnel or Tailscale. The plain CodeAlta version tag identifies the standard image; variant-specific version tags end in `-devtunnel` or `-tailscale`.
 
 Before publishing, configure these GitHub Actions repository secrets:
 
 - `DOCKERHUB_USERNAME`: your Docker Hub username
 - `DOCKERHUB_TOKEN`: a Docker Hub access token with permission to push
 
-The default `latest` image is `ploufs/altanode-docker:latest` (Tailscale).
+The default `latest` image is `ploufs/altanode-docker:latest` (standard, without Dev Tunnel or Tailscale).
 
 ## Start
 
