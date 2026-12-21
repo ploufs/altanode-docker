@@ -43,6 +43,12 @@ RUN mkdir -p /home/coder/.alta /home/coder/code \
     && chown -R coder:coder /home/coder/.alta /home/coder/code
 WORKDIR /workspace
 
+# Standard image without Dev Tunnel or Tailscale.
+FROM base AS latest
+USER coder
+ENTRYPOINT ["altanode"]
+CMD ["run","--listen-all"]
+
 # Dev Tunnel image.
 FROM base AS devtunnel
 RUN case "$(dpkg --print-architecture)" in \
