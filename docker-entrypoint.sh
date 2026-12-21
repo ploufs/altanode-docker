@@ -4,8 +4,7 @@ set -e
 mkdir -p /var/lib/tailscale /var/run/tailscale
 tailscaled \
     --state=/var/lib/tailscale/tailscaled.state \
-    --socket=/var/run/tailscale/tailscaled.sock \
-    --tun=tun &
+    --socket=/var/run/tailscale/tailscaled.sock &
 
 tailscaled_ready=false
 for _ in $(seq 1 100); do
