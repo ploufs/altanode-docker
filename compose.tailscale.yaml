@@ -5,6 +5,10 @@ services:
     build:
       context: .
       target: tailscale
+    user: coder
+    depends_on:
+      tailscale-state-permissions:
+        condition: service_completed_successfully
     cap_add:
       - NET_ADMIN
       - NET_RAW
@@ -15,6 +19,18 @@ services:
       TS_HOSTNAME: ${TS_HOSTNAME:-}
       TS_ACCEPT_DNS: ${TS_ACCEPT_DNS:-true}
       TS_DAEMON_READY_TIMEOUT: ${TS_DAEMON_READY_TIMEOUT:-60}
+    volumes:
+      - codealta_tailscale:/var/lib/tailscale
+
+  tailscale-state-permissions:
+    image: ploufs/altanode-docker:tailscale
+    build:
+      context: .
+      target: tailscale
+    user: root
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["chown -R coder:coder /var/lib/tailscale"]
+    restart: "no"
     volumes:
       - codealta_tailscale:/var/lib/tailscale
 
