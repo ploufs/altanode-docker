@@ -31,4 +31,4 @@ else
     echo "[tailscale] Authenticate manually with: tailscale up"
 fi
 
-exec "$@"
+exec gosu coder "$@"
