@@ -1,38 +1,21 @@
 services:
   codealta-node:
     image: ploufs/altanode-docker:tailscale
-    container_name: codealta-pi-node-tailscale
-    build:
-      context: .
-      target: tailscale
-    user: coder
-    depends_on:
-      tailscale-state-permissions:
-        condition: service_completed_successfully
-    cap_add:
-      - NET_ADMIN
-      - NET_RAW
-    devices:
-      - /dev/net/tun:/dev/net/tun
+    ports: 
+    - "2585:2585"
     environment:
-      TS_AUTHKEY: ${TS_AUTHKEY:-}
-      TS_HOSTNAME: ${TS_HOSTNAME:-}
-      TS_ACCEPT_DNS: ${TS_ACCEPT_DNS:-true}
-      TS_DAEMON_READY_TIMEOUT: ${TS_DAEMON_READY_TIMEOUT:-60}
+    - DOTNET_CLI_TELEMETRY_OPTOUT=1
+    - TS_HOSTNAME=${TS_HOSTNAME:-}
+    - TS_AUTHKEY=${TS_AUTHKEY:-}
+    - TS_ACCEPT_DNS: ${TS_ACCEPT_DNS:-true}
     volumes:
-      - codealta_tailscale:/var/lib/tailscale
-
-  tailscale-state-permissions:
-    image: ploufs/altanode-docker:tailscale
-    build:
-      context: .
-      target: tailscale
-    user: root
-    entrypoint: ["/bin/sh", "-c"]
-    command: ["chown -R coder:coder /var/lib/tailscale"]
-    restart: "no"
-    volumes:
+      - codealta_workspace:/workspace
+      - codealta_tailscale_config:/home/coder/.alta
+      - codealta_code:/home/coder/code
       - codealta_tailscale:/var/lib/tailscale
 
 volumes:
+  codealta_workspace:
+  codealta_tailscale_config:
+  codealta_code:
   codealta_tailscale:
