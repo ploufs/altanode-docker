@@ -80,7 +80,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 RUN chmod 0755 /usr/local/bin/docker-entrypoint
-RUN /usr/local/bin/docker-entrypoint
-USER coder
-ENTRYPOINT ["/usr/local/bin/altanode-entrypoint", "altanode"]
-CMD ["run","--listen-all"]
+USER root
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint"]
+CMD ["/usr/local/bin/altanode-entrypoint", "altanode", "run", "--listen-all"]

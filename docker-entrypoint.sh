@@ -1,6 +1,13 @@
 #!/bin/bash
 set -e
 
+if [ "$(id -u)" -eq 0 ]; then
+    mkdir -p /var/lib/tailscale /var/run/tailscale
+    chown -R coder:coder /var/lib/tailscale /var/run/tailscale
+    chmod -R u+rwX,go-rwx /var/lib/tailscale /var/run/tailscale
+    exec gosu coder "$0" "$@"
+fi
+
 mkdir -p /var/lib/tailscale /var/run/tailscale
 echo "[tailscale] Starting daemon..."
 tailscaled \
@@ -30,3 +37,5 @@ else
     echo "[tailscale] TS_AUTHKEY is empty; automatic authentication skipped."
     echo "[tailscale] Authenticate manually with: tailscale up"
 fi
+
+exec "$@"
