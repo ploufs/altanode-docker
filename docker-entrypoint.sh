@@ -30,3 +30,5 @@ else
     echo "[tailscale] TS_AUTHKEY is empty; automatic authentication skipped."
     echo "[tailscale] Authenticate manually with: tailscale up"
 fi
+
+exec "$@"
