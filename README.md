@@ -71,13 +71,13 @@ Set an auth key before starting the service with the Tailscale variant:
 
 ```powershell
 $env:TS_AUTHKEY="tskey-auth-your-key"
-docker compose -f compose.yaml -f compose.tailscale.yaml up -d --build
+docker compose -f compose.tailscale.yaml up -d --build
 ```
 
 On Linux/macOS:
 
 ```sh
-TS_AUTHKEY=tskey-auth-your-key docker compose -f compose.yaml -f compose.tailscale.yaml up -d --build
+TS_AUTHKEY=tskey-auth-your-key docker compose -f compose.tailscale.yaml up -d --build
 ```
 
 Optional settings are `TS_HOSTNAME` (advertised hostname), `TS_ACCEPT_DNS`
