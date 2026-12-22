@@ -58,7 +58,7 @@ Create a persistent tunnel with a unique ID (replace `altanode-pi` if needed) an
 
 ```sh
 docker compose exec codealta-node devtunnel create altanode-pi
-docker compose exec codealta-node devtunnel port create -p 2585 --protocol auto
+docker compose exec codealta-node devtunnel port create -p 2584 --protocol auto
 ```
 
 The tunnel is registered to your Dev Tunnels account and remains available after the container stops. Start hosting it with its ID:
