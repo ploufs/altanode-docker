@@ -86,8 +86,9 @@ See the [Dev Tunnels CLI reference](https://learn.microsoft.com/en-us/azure/deve
 
 The Tailscale variant has its own image and Compose override. It grants the
 required network capabilities and persists Tailscale state in the
-`codealta_tailscale` volume. The container and its terminal run as `coder`;
-Compose prepares the state volume's ownership before startup.
+`codealta_tailscale` volume. Its startup entrypoint prepares the state
+volume's ownership before dropping privileges; Tailscale and the terminal
+then run as `coder`.
 
 Set an auth key before starting the service with the Tailscale variant:
 
