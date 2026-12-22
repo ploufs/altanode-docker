@@ -135,7 +135,21 @@ docker compose down -v
 
 ## Configuration
 
-The `DOTNET_CLI_TELEMETRY_OPTOUT=1` variable is configured by default.
+The `DOTNET_CLI_TELEMETRY_OPTOUT=1` variable is configured by default. Set
+`MACHINENAME` to pass the machine name to `altanode run` as `--name`.
+
+On Windows PowerShell:
+
+```powershell
+$env:MACHINENAME="my-node"
+docker compose up -d --build
+```
+
+On Linux/macOS:
+
+```sh
+MACHINENAME=my-node docker compose up -d --build
+```
 
 Variables such as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` can be added to the service in `compose.yaml`:
 

@@ -49,4 +49,4 @@ else
     echo "[tailscale] Authenticate manually with: tailscale up"
 fi
 
-exec gosu coder "$@"
+exec gosu coder /usr/local/bin/altanode-entrypoint "$@"
