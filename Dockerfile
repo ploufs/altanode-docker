@@ -78,7 +78,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && tailscale --version \
     && if getent group tailscale >/dev/null; then usermod -aG tailscale coder; fi
 
-COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint
+COPY --chown=root:root tailscale-entrypoint.sh /usr/local/bin/docker-entrypoint
 RUN chmod 0755 /usr/local/bin/docker-entrypoint
 RUN /usr/local/bin/docker-entrypoint
 USER coder

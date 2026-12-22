@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - Dockerfile
-      - docker-entrypoint.sh
+      - tailscale-entrypoint.sh
       - .github/workflows/build-image.yml
   workflow_dispatch:
   schedule:
