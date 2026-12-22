@@ -76,11 +76,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && bash -o pipefail -c 'curl -fsSL https://tailscale.com/install.sh | sh' \
     && tailscale --version \
-    && if getent group tailscale >/dev/null; then usermod -aG tailscale coder; fi
+    && mkdir -p /var/lib/tailscale /var/run/tailscale \
+    && chown -R coder:coder /var/lib/tailscale /var/run/tailscale
 
 COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 RUN chmod 0755 /usr/local/bin/docker-entrypoint
-RUN /usr/local/bin/docker-entrypoint
 USER coder
-ENTRYPOINT ["/usr/local/bin/altanode-entrypoint", "altanode"]
-CMD ["run","--listen-all"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint"]
+CMD ["/usr/local/bin/altanode-entrypoint", "altanode", "run", "--listen-all"]
