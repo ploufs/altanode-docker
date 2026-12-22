@@ -43,7 +43,7 @@ docker compose up -d --build
 The Dev Tunnel CLI is installed in the container. For a headless Raspberry Pi or remote server, log in with device-code authentication:
 
 ```sh
-docker compose exec codealta-node devtunnel user login -d
+docker compose exec codealta-node devtunnel user login -d -g
 ```
 
 Open the URL printed by the command and enter the displayed code with a Microsoft or GitHub account.
