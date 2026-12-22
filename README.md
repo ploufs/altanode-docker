@@ -40,25 +40,45 @@ docker compose up -d --build
 
 ## Dev Tunnel
 
-The Dev Tunnel CLI is installed in the container. For a headless Raspberry Pi or remote server, log in with device-code authentication:
+The Dev Tunnel CLI is installed in the container. For a headless Raspberry Pi or remote server, log in with device-code authentication using a Microsoft account:
 
 ```sh
 docker compose exec codealta-node devtunnel user login -d
 ```
 
-Open the URL printed by the command and enter the displayed code with a Microsoft or GitHub account.
+For GitHub-only authentication, add `-g`:
 
-Check the login status:
+```sh
+docker compose exec codealta-node devtunnel user login -g -d
+```
+
+Open the URL printed by the command and enter the displayed code with the corresponding account type.
+
+Create a persistent tunnel with a unique ID (replace `altanode-pi` if needed) and add the CodeAlta Node port (`2585`):
+
+```sh
+docker compose exec codealta-node devtunnel create altanode-pi
+docker compose exec codealta-node devtunnel port create -p 2585 --protocol auto
+```
+
+The tunnel is registered to your Dev Tunnels account and remains available after the container stops. Start hosting it with its ID:
+
+```sh
+docker compose exec codealta-node devtunnel host altanode-pi
+```
+
+Keep this command running to serve the tunnel. To stop hosting, press `Ctrl+C`; to host it again after a container restart, run the same command. The registered tunnel remains, but the host process must be started again. If the CLI requests authentication after the container is recreated, repeat the device-code login command. To remove the tunnel permanently, run `docker compose exec codealta-node devtunnel delete altanode-pi`.
+
+The tunnel is private by default and requires authorized access. Only enable anonymous access if the node is intentionally public: anyone who knows the tunnel URL can connect.
+
+Check the login status or log out:
 
 ```sh
 docker compose exec codealta-node devtunnel user show
-```
-
-Log out when the tunnel is no longer needed:
-
-```sh
 docker compose exec codealta-node devtunnel user logout
 ```
+
+See the [Dev Tunnels CLI reference](https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/cli-commands) for additional tunnel and access-control commands.
 
 ## Tailscale image
 
