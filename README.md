@@ -67,6 +67,8 @@ The tunnel is registered to your Dev Tunnels account and remains available after
 docker compose exec codealta-node devtunnel host altanode-pi
 ```
 
+Activate Connect a phone in codealta desktop for node ans scan qr code.
+
 Keep this command running to serve the tunnel. To stop hosting, press `Ctrl+C`; to host it again after a container restart, run the same command. The registered tunnel remains, but the host process must be started again. If the CLI requests authentication after the container is recreated, repeat the device-code login command. To remove the tunnel permanently, run `docker compose exec codealta-node devtunnel delete altanode-pi`.
 
 The tunnel is private by default and requires authorized access. Only enable anonymous access if the node is intentionally public: anyone who knows the tunnel URL can connect.
