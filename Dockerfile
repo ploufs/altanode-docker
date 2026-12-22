@@ -45,6 +45,12 @@ WORKDIR /workspace
 COPY --chown=root:root altanode-entrypoint.sh /usr/local/bin/altanode-entrypoint
 RUN chmod 0755 /usr/local/bin/altanode-entrypoint
 
+# Standard image without Dev Tunnel or Tailscale.
+FROM base AS latest
+USER coder
+ENTRYPOINT ["altanode"]
+CMD ["run","--listen-all"]
+
 # Dev Tunnel image.
 FROM base AS devtunnel
 RUN case "$(dpkg --print-architecture)" in \
@@ -74,5 +80,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 RUN chmod 0755 /usr/local/bin/docker-entrypoint
-ENTRYPOINT ["docker-entrypoint"]
-CMD ["altanode","run","--listen-all"]
+RUN /usr/local/bin/docker-entrypoint
+USER coder
+ENTRYPOINT ["altanode"]
+CMD ["run","--listen-all"]

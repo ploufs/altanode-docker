@@ -4,31 +4,13 @@ set -e
 mkdir -p /var/lib/tailscale /var/run/tailscale
 echo "[tailscale] Starting daemon..."
 tailscaled \
+    --tun=userspace-networking \
+    --socks5-server=localhost:1055 \
     --state=/var/lib/tailscale/tailscaled.state \
     --socket=/var/run/tailscale/tailscaled.sock &
+    sleep 2
+    
 
-ready_timeout="${TS_DAEMON_READY_TIMEOUT:-60}"
-if ! [[ "$ready_timeout" =~ ^[1-9][0-9]*$ ]]; then
-    echo "[tailscale] TS_DAEMON_READY_TIMEOUT must be a positive number of seconds" >&2
-    exit 1
-fi
-
-echo "[tailscale] Waiting up to ${ready_timeout}s for the daemon..."
-tailscaled_ready=false
-for _ in $(seq 1 "$((ready_timeout * 5))"); do
-    if tailscale --socket=/var/run/tailscale/tailscaled.sock status >/dev/null 2>&1; then
-        tailscaled_ready=true
-        break
-    fi
-    sleep 0.2
-done
-
-if [ "$tailscaled_ready" != "true" ]; then
-    echo "[tailscale] Daemon did not become ready within ${ready_timeout}s" >&2
-    exit 1
-fi
-
-echo "[tailscale] Daemon is ready."
 if [ -n "${TS_AUTHKEY:-}" ]; then
     tailscale_args=()
     if [ -n "${TS_HOSTNAME:-}" ]; then
@@ -48,5 +30,3 @@ else
     echo "[tailscale] TS_AUTHKEY is empty; automatic authentication skipped."
     echo "[tailscale] Authenticate manually with: tailscale up"
 fi
-
-exec gosu coder /usr/local/bin/altanode-entrypoint "$@"

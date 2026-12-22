@@ -92,6 +92,28 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Extract standard image metadata
+        id: meta-latest
+        uses: docker/metadata-action@v5
+        with:
+          images: ploufs/altanode-docker
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ needs.check-base-image.outputs.codealta_version }}
+
+      - name: Build and publish standard image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: latest
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          build-args: |
+            BASE_IMAGE=${{ needs.check-base-image.outputs.base_image }}
+            CODEALTA_VERSION=${{ needs.check-base-image.outputs.codealta_version }}
+          tags: ${{ steps.meta-latest.outputs.tags }}
+          labels: ${{ steps.meta-latest.outputs.labels }}
+
       - name: Extract Dev Tunnel image metadata
         id: meta-devtunnel
         uses: docker/metadata-action@v5
@@ -100,7 +122,6 @@ jobs:
           tags: |
             type=raw,value=devtunnel,enable={{is_default_branch}}
             type=ref,event=branch,suffix=-devtunnel
-            type=raw,value=${{ needs.check-base-image.outputs.codealta_version }}
             type=raw,value=${{ needs.check-base-image.outputs.codealta_version }}-devtunnel
 
       - name: Build and publish Dev Tunnel image
@@ -122,9 +143,7 @@ jobs:
         with:
           images: ploufs/altanode-docker
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=tailscale,enable={{is_default_branch}}
-            type=raw,value=latest-tailscale,enable={{is_default_branch}}
             type=ref,event=branch,suffix=-tailscale
             type=raw,value=${{ needs.check-base-image.outputs.codealta_version }}-tailscale
 

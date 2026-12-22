@@ -21,14 +21,14 @@ Docker container for running CodeAlta Node on a Raspberry Pi or any other Linux 
 
 ## Published image
 
-The GitHub Actions workflow publishes separate `linux/amd64` and `linux/arm64` images for Dev Tunnel and Tailscale on changes to the Dockerfile, Tailscale entrypoint, or workflow. Daily at 18:00 UTC, it checks for a new CodeAlta release and a changed .NET SDK base image; it publishes both images only when either has changed. The default-branch tags are `ploufs/altanode-docker:devtunnel` and `ploufs/altanode-docker:tailscale`; `latest` points to the Tailscale image. The Dev Tunnel image also keeps the plain CodeAlta version tag; variant-specific version tags end in `-devtunnel` or `-tailscale`.
+The GitHub Actions workflow publishes separate `linux/amd64` and `linux/arm64` standard, Dev Tunnel, and Tailscale images on changes to the Dockerfile, Tailscale entrypoint, or workflow. Daily at 18:00 UTC, it checks for a new CodeAlta release and a changed .NET SDK base image; it publishes the images only when either has changed. The default-branch tags are `ploufs/altanode-docker:latest`, `ploufs/altanode-docker:devtunnel`, and `ploufs/altanode-docker:tailscale`. The standard image is the default and does not include Dev Tunnel or Tailscale. The plain CodeAlta version tag identifies the standard image; variant-specific version tags end in `-devtunnel` or `-tailscale`.
 
 Before publishing, configure these GitHub Actions repository secrets:
 
 - `DOCKERHUB_USERNAME`: your Docker Hub username
 - `DOCKERHUB_TOKEN`: a Docker Hub access token with permission to push
 
-The default `latest` image is `ploufs/altanode-docker:latest` (Tailscale).
+The default `latest` image is `ploufs/altanode-docker:latest` (standard, without Dev Tunnel or Tailscale).
 
 ## Start
 
@@ -64,19 +64,20 @@ docker compose exec codealta-node devtunnel user logout
 
 The Tailscale variant has its own image and Compose override. It grants the
 required network capabilities and persists Tailscale state in the
-`codealta_tailscale` volume.
+`codealta_tailscale` volume. The container and its terminal run as `coder`;
+Compose prepares the state volume's ownership before startup.
 
 Set an auth key before starting the service with the Tailscale variant:
 
 ```powershell
 $env:TS_AUTHKEY="tskey-auth-your-key"
-docker compose -f compose.yaml -f compose.tailscale.yaml up -d --build
+docker compose -f compose.tailscale.yaml up -d --build
 ```
 
 On Linux/macOS:
 
 ```sh
-TS_AUTHKEY=tskey-auth-your-key docker compose -f compose.yaml -f compose.tailscale.yaml up -d --build
+TS_AUTHKEY=tskey-auth-your-key docker compose -f compose.tailscale.yaml up -d --build
 ```
 
 Optional settings are `TS_HOSTNAME` (advertised hostname), `TS_ACCEPT_DNS`
@@ -85,7 +86,7 @@ to wait for `tailscaled`, defaults to `60` when unset or empty). If no auth key
 is supplied, authenticate from inside the running container:
 
 ```sh
-docker compose -f compose.yaml -f compose.tailscale.yaml exec -u root codealta-node tailscale up
+docker compose -f compose.yaml -f compose.tailscale.yaml exec codealta-node tailscale up
 ```
 
 ## Manage the service
