@@ -42,6 +42,8 @@ USER root
 RUN mkdir -p /home/coder/.alta /home/coder/code \
     && chown -R coder:coder /home/coder/.alta /home/coder/code
 WORKDIR /workspace
+COPY --chown=root:root altanode-entrypoint.sh /usr/local/bin/altanode-entrypoint
+RUN chmod 0755 /usr/local/bin/altanode-entrypoint
 
 # Standard image without Dev Tunnel or Tailscale.
 FROM base AS latest
@@ -61,7 +63,7 @@ RUN case "$(dpkg --print-architecture)" in \
     && chmod 0755 /usr/local/bin/devtunnel \
     && devtunnel --version
 USER coder
-ENTRYPOINT ["altanode"]
+ENTRYPOINT ["/usr/local/bin/altanode-entrypoint", "altanode"]
 CMD ["run","--listen-all"]
 
 # Tailscale image.
