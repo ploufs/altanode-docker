@@ -9,6 +9,7 @@ LABEL com.codealta.release.version="${CODEALTA_VERSION}"
 # System tools required for container operation and development.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
+    openssh-client \
     curl \
     ca-certificates \
     ripgrep \
@@ -39,8 +40,9 @@ RUN if [ "$CODEALTA_VERSION" = "latest" ]; then \
 
 # Prepare persistent directories.
 USER root
-RUN mkdir -p /home/coder/.alta /home/coder/code \
-    && chown -R coder:coder /home/coder/.alta /home/coder/code
+RUN mkdir -p /home/coder/.alta /home/coder/code /home/coder/.ssh \
+    && chown -R coder:coder /home/coder/.alta /home/coder/code /home/coder/.ssh \
+    && chmod 0700 /home/coder/.ssh
 WORKDIR /workspace
 COPY --chown=root:root altanode-entrypoint.sh /usr/local/bin/altanode-entrypoint
 RUN chmod 0755 /usr/local/bin/altanode-entrypoint
