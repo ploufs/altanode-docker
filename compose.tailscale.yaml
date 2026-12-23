@@ -12,10 +12,12 @@ services:
       - codealta_workspace:/workspace
       - codealta_tailscale_config:/home/coder/.alta
       - codealta_code:/home/coder/code
+      - codealta_ssh:/home/coder/.ssh
       - codealta_tailscale:/var/lib/tailscale
 
 volumes:
   codealta_workspace:
   codealta_tailscale_config:
   codealta_code:
+  codealta_ssh:
   codealta_tailscale:
